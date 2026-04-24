@@ -2,7 +2,7 @@
 
 A Windows desktop application (WPF / .NET 10) that automates signing `.rdp` files with a self-signed certificate — eliminating the "publisher cannot be verified" warning when opening Remote Desktop connections.
 
-![RDP Certificate Signer](asset/remote_desktop.png)
+![RDP Certificate Signer](asset/screen.png)
 
 ## Download
 
