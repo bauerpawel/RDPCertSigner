@@ -1,0 +1,54 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Window -->
+    <system:String x:Key="WindowTitle">RDP Certificate Signer</system:String>
+    <system:String x:Key="MainHeader">Narzędzie do podpisywania RDP</system:String>
+    
+    <!-- Step 1 -->
+    <system:String x:Key="Step1Header">Krok 1: Wygeneruj certyfikat</system:String>
+    <system:String x:Key="Step1Desc">Certyfikat jest niezbędny do podpisania pliku .rdp</system:String>
+    <system:String x:Key="HostNameLabel">Nazwa hosta:</system:String>
+    <system:String x:Key="BtnGenerate">Generuj nowy certyfikat</system:String>
+    <system:String x:Key="ThumbprintLabelDefault">Odcisk palca certyfikatu: Brak</system:String>
+    <system:String x:Key="Formatted_ThumbprintPrefix">Odcisk palca certyfikatu:</system:String>
+    <system:String x:Key="Formatted_GeneratedSuccess">Wygenerowano pomyślnie. Odcisk palca:</system:String>
+    <system:String x:Key="Log_GenerateStart">Generowanie certyfikatu Self-Signed dla:</system:String>
+    <system:String x:Key="Msg_ErrorProvideHost">Podaj nazwę hosta.</system:String>
+    <system:String x:Key="Msg_ErrorGenerate">Błąd generowania certyfikatu:</system:String>
+    <system:String x:Key="Msg_TitleError">Błąd</system:String>
+
+    <!-- Step 2 -->
+    <system:String x:Key="Step2Header">Krok 2: Konfiguracja na tym stanowisku</system:String>
+    <system:String x:Key="Step2Desc1">Aby aplikacja mogła podpisać plik (oraz aby komputer ufał temu plikowi), dodaj certyfikat do magazynu Windows.</system:String>
+    <system:String x:Key="BtnAddStore">Udostępnij w systemie (Dodaj do magazynu)</system:String>
+    <system:String x:Key="Step2Desc2">Opcjonalnie: wyeksportuj certyfikat .cer (bez klucza prywatnego) aby zainstalować u innych użytkowników, żeby zniknęło u nich ostrzeżenie.</system:String>
+    <system:String x:Key="BtnExportCer">Eksportuj certyfikat (.cer)</system:String>
+    <system:String x:Key="Log_AddStoreStart">Dodawanie certyfikatu do systemowego magazynu (LocalMachine)...</system:String>
+    <system:String x:Key="Log_AddStoreSuccess">Dodano pomyślnie. Od teraz system będzie mu ufał lokalnie.</system:String>
+    <system:String x:Key="Msg_AddStoreSuccess">Certyfikat pomyślnie dodany do magazynu Windows.</system:String>
+    <system:String x:Key="Msg_TitleSuccess">Sukces</system:String>
+    <system:String x:Key="Log_ErrorAddStore">Błąd dodawania do magazynu:</system:String>
+    <system:String x:Key="Log_AdminRequired">Upewnij się, że aplikacja jest uruchomiona jako Administrator!</system:String>
+    <system:String x:Key="Msg_ErrorAddStore">Błąd podczas dodawania do magazynu. Upewnij się, że masz uprawnienia Administratora.</system:String>
+    <system:String x:Key="FileDialog_TitleCer">Zapisz certyfikat</system:String>
+    <system:String x:Key="Filter_Cer">Plik certyfikatu (*.cer)|*.cer</system:String>
+    <system:String x:Key="Log_ExportSuccess">Zapisano certyfikat jako:</system:String>
+    <system:String x:Key="Log_ExportError">Błąd eksportu:</system:String>
+
+    <!-- Step 3 -->
+    <system:String x:Key="Step3Header">Krok 3: Podpisywanie pliku RDP</system:String>
+    <system:String x:Key="BtnSelectRdp">Wybierz plik .rdp</system:String>
+    <system:String x:Key="BtnSign">Podpisz plik RDP</system:String>
+    <system:String x:Key="FileDialog_TitleRdp">Wybierz plik połączenia RDP</system:String>
+    <system:String x:Key="Filter_Rdp">Pliki RDP (*.rdp)|*.rdp</system:String>
+    <system:String x:Key="Log_SelectRdp">Wybrano plik RDP:</system:String>
+    <system:String x:Key="Log_SignStart">Rozpoczęto podpisywanie pliku używając odcisku palca:</system:String>
+    <system:String x:Key="Msg_SignSuccess">Plik RDP został pomyślnie podpisany!</system:String>
+    <system:String x:Key="Msg_SignError">Wystąpił problem podczas podpisywania pliku. Sprawdź logi w oknie aplikacji.</system:String>
+
+    <!-- General -->
+    <system:String x:Key="Log_AppStarted">Aplikacja uruchomiona. Pamiętaj, że dodanie certyfikatu do LocalMachine wymaga uprawnień administratora.</system:String>
+    <system:String x:Key="Msg_InfoProvideLang">Zmieniono język na polski.</system:String>
+</ResourceDictionary>

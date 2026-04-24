@@ -1,0 +1,54 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Window -->
+    <system:String x:Key="WindowTitle">RDP Certificate Signer</system:String>
+    <system:String x:Key="MainHeader">RDP Signature Tool</system:String>
+    
+    <!-- Step 1 -->
+    <system:String x:Key="Step1Header">Step 1: Generate certificate</system:String>
+    <system:String x:Key="Step1Desc">A certificate is required to sign the .rdp file</system:String>
+    <system:String x:Key="HostNameLabel">Host name:</system:String>
+    <system:String x:Key="BtnGenerate">Generate new certificate</system:String>
+    <system:String x:Key="ThumbprintLabelDefault">Certificate thumbprint: None</system:String>
+    <system:String x:Key="Formatted_ThumbprintPrefix">Certificate thumbprint:</system:String>
+    <system:String x:Key="Formatted_GeneratedSuccess">Generated successfully. Thumbprint:</system:String>
+    <system:String x:Key="Log_GenerateStart">Generating Self-Signed certificate for:</system:String>
+    <system:String x:Key="Msg_ErrorProvideHost">Provide the host name.</system:String>
+    <system:String x:Key="Msg_ErrorGenerate">Error generating certificate:</system:String>
+    <system:String x:Key="Msg_TitleError">Error</system:String>
+
+    <!-- Step 2 -->
+    <system:String x:Key="Step2Header">Step 2: Configuration on this machine</system:String>
+    <system:String x:Key="Step2Desc1">To allow the app to sign the file (and for the PC to trust it), add the certificate to the Windows store.</system:String>
+    <system:String x:Key="BtnAddStore">Make available in system (Add to store)</system:String>
+    <system:String x:Key="Step2Desc2">Optionally: export .cer certificate (without private key) to install on client PCs so their trust warning disappears.</system:String>
+    <system:String x:Key="BtnExportCer">Export certificate (.cer)</system:String>
+    <system:String x:Key="Log_AddStoreStart">Adding certificate to system store (LocalMachine)...</system:String>
+    <system:String x:Key="Log_AddStoreSuccess">Added successfully. From now on, the system will trust it locally.</system:String>
+    <system:String x:Key="Msg_AddStoreSuccess">Certificate successfully added to Windows store.</system:String>
+    <system:String x:Key="Msg_TitleSuccess">Success</system:String>
+    <system:String x:Key="Log_ErrorAddStore">Error adding to store:</system:String>
+    <system:String x:Key="Log_AdminRequired">Make sure the application is running as Administrator!</system:String>
+    <system:String x:Key="Msg_ErrorAddStore">Error adding to store. Make sure you have Administrator privileges.</system:String>
+    <system:String x:Key="FileDialog_TitleCer">Save certificate</system:String>
+    <system:String x:Key="Filter_Cer">Certificate file (*.cer)|*.cer</system:String>
+    <system:String x:Key="Log_ExportSuccess">Certificate saved as:</system:String>
+    <system:String x:Key="Log_ExportError">Export error:</system:String>
+
+    <!-- Step 3 -->
+    <system:String x:Key="Step3Header">Step 3: Signing the RDP file</system:String>
+    <system:String x:Key="BtnSelectRdp">Select .rdp file</system:String>
+    <system:String x:Key="BtnSign">Sign RDP file</system:String>
+    <system:String x:Key="FileDialog_TitleRdp">Select RDP connection file</system:String>
+    <system:String x:Key="Filter_Rdp">RDP files (*.rdp)|*.rdp</system:String>
+    <system:String x:Key="Log_SelectRdp">Selected RDP file:</system:String>
+    <system:String x:Key="Log_SignStart">Started signing file using thumbprint:</system:String>
+    <system:String x:Key="Msg_SignSuccess">RDP file successfully signed!</system:String>
+    <system:String x:Key="Msg_SignError">A problem occurred while signing the file. Check the application logs.</system:String>
+
+    <!-- General -->
+    <system:String x:Key="Log_AppStarted">Application started. Remember that adding a certificate to LocalMachine requires administrator privileges.</system:String>
+    <system:String x:Key="Msg_InfoProvideLang">Language changed to English.</system:String>
+</ResourceDictionary>
