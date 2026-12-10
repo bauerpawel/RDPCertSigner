@@ -41,6 +41,10 @@ public class UiSmokeTests
                 Assert.False(string.IsNullOrWhiteSpace(info.Text));
                 Assert.Equal(CertificateManagerDefaults.ValidityYearsText, ((TextBox)main.FindName("TxtValidityYears")).Text);
                 Assert.Equal("", ((TextBox)main.FindName("TxtPublisherName")).Text);
+                Assert.IsType<ListBox>(main.FindName("LstRdpFiles"));
+                Assert.False(((Button)main.FindName("BtnSign")).IsEnabled);
+                Assert.False(((Button)main.FindName("BtnSignAndPackage")).IsEnabled);
+                Assert.IsType<Button>(main.FindName("BtnClearRdp"));
                 main.Close();
 
                 new PasswordDialog(requireConfirmation: true).Close();

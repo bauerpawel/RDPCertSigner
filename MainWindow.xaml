@@ -47,7 +47,7 @@
         </Grid>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,15">
-            <StackPanel>
+            <StackPanel x:Name="PanelSteps">
                 <!-- Krok 1: certyfikat wydawcy -->
                 <Border Style="{StaticResource SectionBorder}">
                     <StackPanel>
@@ -108,11 +108,17 @@
                 <Border x:Name="BorderSign" Style="{StaticResource SectionBorder}" Margin="0" IsEnabled="False" Opacity="0.5">
                     <StackPanel>
                         <TextBlock Text="{DynamicResource Step3Header}" Style="{StaticResource SectionHeader}"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                             <Button Content="{DynamicResource BtnSelectRdp}" Style="{StaticResource SecondaryButton}" Click="BtnSelectRdp_Click" Margin="0,0,10,0"/>
-                            <TextBox x:Name="TxtRdpPath" Width="320" Height="30" IsReadOnly="True"/>
+                            <Button x:Name="BtnClearRdp" Content="{DynamicResource BtnClearRdp}" Style="{StaticResource SecondaryButton}" Click="BtnClearRdp_Click"/>
                         </StackPanel>
-                        <Button x:Name="BtnSign" Content="{DynamicResource BtnSign}" Style="{StaticResource ModernButton}" Click="BtnSign_Click" IsEnabled="False" HorizontalAlignment="Left"/>
+                        <ListBox x:Name="LstRdpFiles" Height="100" Margin="0,0,0,15"
+                                 Background="#2D2D30" Foreground="White" BorderBrush="#3E3E42"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="BtnSign" Content="{DynamicResource BtnSign}" Style="{StaticResource ModernButton}" Click="BtnSign_Click" IsEnabled="False" Margin="0,0,10,0"/>
+                            <Button x:Name="BtnSignAndPackage" Content="{DynamicResource BtnSignAndPackage}" Style="{StaticResource ModernButton}" Click="BtnSignAndPackage_Click" IsEnabled="False"/>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
             </StackPanel>

@@ -62,16 +62,43 @@ Thumbprint: {2}</system:String>
     <system:String x:Key="BtnCancel">Cancel</system:String>
 
     <!-- Step 3 -->
-    <system:String x:Key="Step3Header">Step 3: Signing the RDP file</system:String>
-    <system:String x:Key="BtnSelectRdp">Select .rdp file</system:String>
-    <system:String x:Key="BtnSign">Sign RDP file</system:String>
-    <system:String x:Key="FileDialog_TitleRdp">Select RDP connection file</system:String>
+    <system:String x:Key="Step3Header">Step 3: Signing RDP files</system:String>
+    <system:String x:Key="BtnSelectRdp">Select .rdp files</system:String>
+    <system:String x:Key="BtnClearRdp">Clear</system:String>
+    <system:String x:Key="BtnSign">Sign</system:String>
+    <system:String x:Key="BtnSignAndPackage">Sign and save package (.zip)</system:String>
+    <system:String x:Key="FileDialog_TitleRdp">Select RDP connection files</system:String>
     <system:String x:Key="Filter_Rdp">RDP files (*.rdp)|*.rdp</system:String>
-    <system:String x:Key="Log_SelectRdp">Selected RDP file:</system:String>
-    <system:String x:Key="Log_SignStart">Started signing file using thumbprint:</system:String>
-    <system:String x:Key="Msg_SignSuccess">RDP file successfully signed!</system:String>
-    <system:String x:Key="Msg_SignError">A problem occurred while signing the file. Check the application logs.</system:String>
+    <system:String x:Key="Log_SelectRdp">Added RDP file:</system:String>
+    <system:String x:Key="Log_SignStartFormat">Signing files ({0}) with certificate {1}...</system:String>
+    <system:String x:Key="Log_SignFileOkFormat">OK: {0}</system:String>
+    <system:String x:Key="Log_SignFileErrorFormat">ERROR: {0} — {1}</system:String>
+    <system:String x:Key="Msg_SignSummaryFormat">Signed {0} of {1} files.</system:String>
+    <system:String x:Key="Msg_PackageNotCreated">Not all files were signed, so the package was not created. See the log for details.</system:String>
+    <system:String x:Key="Sign_Err_FileNotFound">file not found</system:String>
+    <system:String x:Key="Sign_Err_MissingThumbprint">no certificate selected</system:String>
+    <system:String x:Key="Sign_Err_ToolFailedFormat">rdpsign exited with code {0}</system:String>
+    <system:String x:Key="Sign_Err_ToolNotStarted">cannot start rdpsign.exe</system:String>
+    <system:String x:Key="FileDialog_TitleZip">Save client package</system:String>
+    <system:String x:Key="Filter_Zip">ZIP archive (*.zip)|*.zip</system:String>
+    <system:String x:Key="Log_PackageSaved">Package saved:</system:String>
+    <system:String x:Key="Log_PackageError">Error saving package:</system:String>
     <system:String x:Key="Msg_TitleSuccess">Success</system:String>
+    <system:String x:Key="InstructionsFileName">Instructions.txt</system:String>
+    <system:String x:Key="InstructionsTemplate" xml:space="preserve">Publisher certificate for Remote Desktop (RDP) connection files
+
+Publisher: {0}
+Thumbprint (SHA-1): {1}
+Valid until: {2}
+
+Installation (once on this computer):
+1. Double-click the .cer file from this package and choose "Install Certificate...".
+2. Choose "Local Machine" (requires administrator rights) or "Current User" and click "Next".
+3. Choose "Place all certificates in the following store", click "Browse" and select "Trusted Root Certification Authorities".
+4. Click "Next", then "Finish". If Windows asks for confirmation, check that the thumbprint matches the one above and click "Yes".
+
+After installation, when you open the .rdp file Windows will show a dialog with the publisher "{0}" marked as verified instead of a warning about an unknown publisher. Access to drives, clipboard and other local resources is off by default — tick the ones you need in that dialog.
+</system:String>
 
     <!-- General -->
     <system:String x:Key="Log_AppStarted">Application started. Remember that saving a certificate in the computer store (LocalMachine) requires administrator privileges.</system:String>

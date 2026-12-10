@@ -1,11 +1,13 @@
 using Microsoft.Win32;
 using RDPCertSigner.Services;
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace RDPCertSigner
 {
@@ -14,13 +16,14 @@ namespace RDPCertSigner
         private sealed record CertificateListItem(X509Certificate2 Certificate, string Display);
 
         private IReadOnlyList<X509Certificate2> _certificates = Array.Empty<X509Certificate2>();
-        private string? _rdpFilePath;
+        private readonly ObservableCollection<string> _rdpFiles = new();
 
         public X509Certificate2? SelectedCertificate => (CmbCertificates.SelectedItem as CertificateListItem)?.Certificate;
 
         public MainWindow()
         {
             InitializeComponent();
+            LstRdpFiles.ItemsSource = _rdpFiles;
             TxtValidityYears.Text = CertificateManager.DefaultValidityYears.ToString(CultureInfo.InvariantCulture);
             LogMessage(GetString("Log_AppStarted"));
             RefreshCertificates();
@@ -285,49 +288,149 @@ namespace RDPCertSigner
             }
         }
 
-        // ---------- Krok 3: podpisywanie (jednoplikowe do czasu Task 6) ----------
+        // ---------- Krok 3: podpisywanie plików RDP ----------
 
         private void BtnSelectRdp_Click(object sender, RoutedEventArgs e)
         {
-            OpenFileDialog openFileDialog = new OpenFileDialog
+            var openDialog = new OpenFileDialog
             {
                 Filter = GetString("Filter_Rdp"),
-                Title = GetString("FileDialog_TitleRdp")
+                Title = GetString("FileDialog_TitleRdp"),
+                Multiselect = true
             };
+            if (openDialog.ShowDialog(this) != true)
+                return;
 
-            if (openFileDialog.ShowDialog() == true)
+            foreach (string file in openDialog.FileNames)
             {
-                _rdpFilePath = openFileDialog.FileName;
-                TxtRdpPath.Text = _rdpFilePath;
-                LogMessage($"{GetString("Log_SelectRdp")} {_rdpFilePath}");
-                UpdateSignButtonStatus();
+                if (_rdpFiles.Contains(file, StringComparer.OrdinalIgnoreCase))
+                    continue;
+                _rdpFiles.Add(file);
+                LogMessage($"{GetString("Log_SelectRdp")} {file}");
             }
+            UpdateSignButtonStatus();
+        }
+
+        private void BtnClearRdp_Click(object sender, RoutedEventArgs e)
+        {
+            _rdpFiles.Clear();
+            UpdateSignButtonStatus();
         }
 
         private void UpdateSignButtonStatus()
         {
-            BtnSign.IsEnabled = SelectedCertificate != null && !string.IsNullOrEmpty(_rdpFilePath);
+            bool canSign = SelectedCertificate != null && _rdpFiles.Count > 0;
+            BtnSign.IsEnabled = canSign;
+            BtnSignAndPackage.IsEnabled = canSign;
         }
 
-        private void BtnSign_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// Kopia publiczna wybranego certyfikatu: odświeżenie listy w trakcie podpisywania zwalnia obiekty z listy.
+        /// rdpsign potrzebuje tylko odcisku, a paczka — danych publicznych.
+        /// </summary>
+        private X509Certificate2? CopyOfSelectedCertificate() =>
+            SelectedCertificate is { } selected ? X509CertificateLoader.LoadCertificate(selected.RawData) : null;
+
+        private async Task<IReadOnlyList<RdpSignResult>> SignSelectedFilesAsync(X509Certificate2 cert)
         {
-            var cert = SelectedCertificate;
-            if (string.IsNullOrEmpty(_rdpFilePath) || cert == null)
-                return;
+            var files = _rdpFiles.ToList();
+            string thumbprint = cert.Thumbprint;
+            LogMessage(string.Format(GetString("Log_SignStartFormat"), files.Count, CertificateManager.GetPublisherName(cert)));
 
-            LogMessage($"{GetString("Log_SignStart")} {cert.Thumbprint}...");
+            var progress = new Progress<RdpSignResult>(LogSignResult);
+            PanelSteps.IsEnabled = false;
+            Cursor = Cursors.Wait;
+            try
+            {
+                return await Task.Run(() => RdpSigner.SignFiles(files, thumbprint, progress));
+            }
+            finally
+            {
+                PanelSteps.IsEnabled = true;
+                Cursor = null;
+            }
+        }
 
-            var result = RdpSigner.SignFile(_rdpFilePath, cert.Thumbprint);
-
-            LogMessage($"{result.Status}: {result.Output}");
-
+        private void LogSignResult(RdpSignResult result)
+        {
             if (result.Status == RdpSignStatus.Success)
             {
-                MessageBox.Show(GetString("Msg_SignSuccess"), GetString("Msg_TitleSuccess"), MessageBoxButton.OK, MessageBoxImage.Information);
+                LogMessage(string.Format(GetString("Log_SignFileOkFormat"), result.FilePath));
+                return;
             }
-            else
+
+            string reason = result.Status switch
             {
-                MessageBox.Show(GetString("Msg_SignError"), GetString("Msg_TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
+                RdpSignStatus.FileNotFound => GetString("Sign_Err_FileNotFound"),
+                RdpSignStatus.MissingThumbprint => GetString("Sign_Err_MissingThumbprint"),
+                RdpSignStatus.ToolFailed => string.Format(GetString("Sign_Err_ToolFailedFormat"), result.ExitCode),
+                _ => GetString("Sign_Err_ToolNotStarted")
+            };
+            if (!string.IsNullOrWhiteSpace(result.Output))
+                reason += $" ({result.Output.ReplaceLineEndings(" ")})";
+            LogMessage(string.Format(GetString("Log_SignFileErrorFormat"), result.FilePath, reason));
+        }
+
+        private string SignSummary(IReadOnlyList<RdpSignResult> results, out bool allSucceeded)
+        {
+            int succeeded = results.Count(r => r.Status == RdpSignStatus.Success);
+            allSucceeded = succeeded == results.Count;
+            return string.Format(GetString("Msg_SignSummaryFormat"), succeeded, results.Count);
+        }
+
+        private async void BtnSign_Click(object sender, RoutedEventArgs e)
+        {
+            using var cert = CopyOfSelectedCertificate();
+            if (cert == null || _rdpFiles.Count == 0)
+                return;
+
+            var results = await SignSelectedFilesAsync(cert);
+            string summary = SignSummary(results, out bool allSucceeded);
+            LogMessage(summary);
+            MessageBox.Show(this, summary, GetString(allSucceeded ? "Msg_TitleSuccess" : "Msg_TitleError"),
+                MessageBoxButton.OK, allSucceeded ? MessageBoxImage.Information : MessageBoxImage.Error);
+        }
+
+        private async void BtnSignAndPackage_Click(object sender, RoutedEventArgs e)
+        {
+            using var cert = CopyOfSelectedCertificate();
+            if (cert == null || _rdpFiles.Count == 0)
+                return;
+
+            var results = await SignSelectedFilesAsync(cert);
+            string summary = SignSummary(results, out bool allSucceeded);
+            LogMessage(summary);
+            if (!allSucceeded)
+            {
+                LogMessage(GetString("Msg_PackageNotCreated"));
+                MessageBox.Show(this, $"{summary}\n\n{GetString("Msg_PackageNotCreated")}", GetString("Msg_TitleError"),
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            var files = results.Select(r => r.FilePath).ToList();
+            var saveDialog = new SaveFileDialog
+            {
+                Filter = GetString("Filter_Zip"),
+                Title = GetString("FileDialog_TitleZip"),
+                FileName = Path.GetFileNameWithoutExtension(files[0]) + ".zip",
+                InitialDirectory = Path.GetDirectoryName(files[0])
+            };
+            if (saveDialog.ShowDialog(this) != true)
+                return;
+
+            try
+            {
+                ClientPackageBuilder.Create(saveDialog.FileName, files, cert,
+                    GetString("InstructionsFileName"),
+                    ClientPackageBuilder.FormatInstructions(GetString("InstructionsTemplate"), cert));
+                string saved = $"{GetString("Log_PackageSaved")} {saveDialog.FileName}";
+                LogMessage(saved);
+                MessageBox.Show(this, $"{summary}\n\n{saved}", GetString("Msg_TitleSuccess"), MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                ShowError($"{GetString("Log_PackageError")} {ex.Message}");
             }
         }
     }
