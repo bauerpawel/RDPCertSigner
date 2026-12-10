@@ -15,7 +15,7 @@ public partial class App : Application
     {
         var dict = new ResourceDictionary
         {
-            Source = new Uri($"Resources/Lang.{langCode}.xaml", UriKind.Relative)
+            Source = new Uri($"/RDPCertSigner;component/Resources/Lang.{langCode}.xaml", UriKind.Relative)
         };
         this.Resources.MergedDictionaries.Clear();
         this.Resources.MergedDictionaries.Add(dict);

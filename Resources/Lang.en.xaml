@@ -5,50 +5,102 @@
     <!-- Window -->
     <system:String x:Key="WindowTitle">RDP Certificate Signer</system:String>
     <system:String x:Key="MainHeader">RDP Signature Tool</system:String>
-    
+
     <!-- Step 1 -->
-    <system:String x:Key="Step1Header">Step 1: Generate certificate</system:String>
-    <system:String x:Key="Step1Desc">A certificate is required to sign the .rdp file</system:String>
-    <system:String x:Key="HostNameLabel">Host name:</system:String>
+    <system:String x:Key="Step1Header">Step 1: Publisher certificate</system:String>
+    <system:String x:Key="Step1Desc">One certificate signs any number of RDP files. Clients install it only once.</system:String>
+    <system:String x:Key="CertificateLabel">Certificate:</system:String>
+    <system:String x:Key="BtnRefresh">Refresh</system:String>
+    <system:String x:Key="CertListItemFormat">{0} — valid until {1} — {2}</system:String>
+    <system:String x:Key="CertInfoFormat" xml:space="preserve">Publisher: {0}
+Valid until: {1}
+Thumbprint: {2}</system:String>
+    <system:String x:Key="NoCertificateSelected">No certificate — generate a new one or import a .pfx.</system:String>
+    <system:String x:Key="NewCertHeader">New certificate</system:String>
+    <system:String x:Key="PublisherNameLabel">Publisher name:</system:String>
+    <system:String x:Key="ValidityYearsLabel">Validity (years):</system:String>
     <system:String x:Key="BtnGenerate">Generate new certificate</system:String>
-    <system:String x:Key="ThumbprintLabelDefault">Certificate thumbprint: None</system:String>
-    <system:String x:Key="Formatted_ThumbprintPrefix">Certificate thumbprint:</system:String>
-    <system:String x:Key="Formatted_GeneratedSuccess">Generated successfully. Thumbprint:</system:String>
-    <system:String x:Key="Log_GenerateStart">Generating Self-Signed certificate for:</system:String>
-    <system:String x:Key="Msg_ErrorProvideHost">Provide the host name.</system:String>
-    <system:String x:Key="Msg_ErrorGenerate">Error generating certificate:</system:String>
+    <system:String x:Key="BtnImportPfx">Import from .pfx</system:String>
+    <system:String x:Key="Msg_ErrorProvidePublisher">Enter the publisher name.</system:String>
+    <system:String x:Key="Msg_ErrorValidityYears">Validity must be a number of years from 1 to 20.</system:String>
+    <system:String x:Key="Msg_TitleConfirm">Confirmation</system:String>
+    <system:String x:Key="Msg_ConfirmNewCertFormat">You already have the certificate {0}. A new certificate means every client must install a new .cer file. Continue?</system:String>
+    <system:String x:Key="Log_GenerateStart">Generating publisher certificate:</system:String>
+    <system:String x:Key="Log_CertInstalledFormat">Certificate installed in the computer store (Personal, Trusted Root Certification Authorities). Thumbprint: {0}</system:String>
+    <system:String x:Key="Log_ErrorLoadCertificates">Error reading certificates from the store:</system:String>
+    <system:String x:Key="Log_ImportStart">Importing certificate from file:</system:String>
+    <system:String x:Key="Msg_ErrorPfxPassword">Wrong password or damaged .pfx file.</system:String>
+    <system:String x:Key="Msg_ErrorPfxNoKey">The .pfx file does not contain a private key.</system:String>
+    <system:String x:Key="Filter_Pfx">PFX file (*.pfx;*.p12)|*.pfx;*.p12</system:String>
+    <system:String x:Key="FileDialog_TitlePfxOpen">Select a .pfx file</system:String>
     <system:String x:Key="Msg_TitleError">Error</system:String>
+    <system:String x:Key="Log_ErrorAddStore">Error writing to the store:</system:String>
+    <system:String x:Key="Log_AdminRequired">Make sure the application is running as Administrator!</system:String>
+    <system:String x:Key="Msg_ErrorAddStore">Error writing to the certificate store. Make sure you have Administrator privileges.</system:String>
 
     <!-- Step 2 -->
-    <system:String x:Key="Step2Header">Step 2: Configuration on this machine</system:String>
-    <system:String x:Key="Step2Desc1">To allow the app to sign the file (and for the PC to trust it), add the certificate to the Windows store.</system:String>
-    <system:String x:Key="BtnAddStore">Make available in system (Add to store)</system:String>
-    <system:String x:Key="Step2Desc2">Optionally: export .cer certificate (without private key) to install on client PCs so their trust warning disappears.</system:String>
-    <system:String x:Key="BtnExportCer">Export certificate (.cer)</system:String>
-    <system:String x:Key="Log_AddStoreStart">Adding certificate to system store (LocalMachine)...</system:String>
-    <system:String x:Key="Log_AddStoreSuccess">Added successfully. From now on, the system will trust it locally.</system:String>
-    <system:String x:Key="Msg_AddStoreSuccess">Certificate successfully added to Windows store.</system:String>
-    <system:String x:Key="Msg_TitleSuccess">Success</system:String>
-    <system:String x:Key="Log_ErrorAddStore">Error adding to store:</system:String>
-    <system:String x:Key="Log_AdminRequired">Make sure the application is running as Administrator!</system:String>
-    <system:String x:Key="Msg_ErrorAddStore">Error adding to store. Make sure you have Administrator privileges.</system:String>
+    <system:String x:Key="Step2Header">Step 2: Sharing the certificate</system:String>
+    <system:String x:Key="Step2Desc1">.cer — for clients: they install it in "Trusted Root Certification Authorities".</system:String>
+    <system:String x:Key="Step2Desc2">.pfx — with the private key, only for moving to another server of your own. Protect it with a password.</system:String>
+    <system:String x:Key="BtnExportCer">Export .cer</system:String>
+    <system:String x:Key="BtnExportPfx">Export .pfx</system:String>
     <system:String x:Key="FileDialog_TitleCer">Save certificate</system:String>
-    <system:String x:Key="Filter_Cer">Certificate file (*.cer)|*.cer</system:String>
+    <system:String x:Key="Filter_Cer">Certificate (*.cer)|*.cer|Certificate (*.crt)|*.crt</system:String>
     <system:String x:Key="Log_ExportSuccess">Certificate saved as:</system:String>
     <system:String x:Key="Log_ExportError">Export error:</system:String>
+    <system:String x:Key="FileDialog_TitlePfxSave">Save certificate with private key</system:String>
+    <system:String x:Key="Log_PfxExportSuccess">Certificate with private key saved:</system:String>
+    <system:String x:Key="Msg_ErrorKeyNotExportable">The private key of this certificate cannot be exported.</system:String>
+
+    <!-- Password dialog -->
+    <system:String x:Key="PwdTitle">.pfx file password</system:String>
+    <system:String x:Key="PwdLabel">Password:</system:String>
+    <system:String x:Key="PwdConfirmLabel">Repeat password:</system:String>
+    <system:String x:Key="PwdErrorEmpty">The password cannot be empty.</system:String>
+    <system:String x:Key="PwdErrorMismatch">The passwords do not match.</system:String>
+    <system:String x:Key="BtnOk">OK</system:String>
+    <system:String x:Key="BtnCancel">Cancel</system:String>
 
     <!-- Step 3 -->
-    <system:String x:Key="Step3Header">Step 3: Signing the RDP file</system:String>
-    <system:String x:Key="BtnSelectRdp">Select .rdp file</system:String>
-    <system:String x:Key="BtnSign">Sign RDP file</system:String>
-    <system:String x:Key="FileDialog_TitleRdp">Select RDP connection file</system:String>
+    <system:String x:Key="Step3Header">Step 3: Signing RDP files</system:String>
+    <system:String x:Key="BtnSelectRdp">Select .rdp files</system:String>
+    <system:String x:Key="BtnClearRdp">Clear</system:String>
+    <system:String x:Key="BtnSign">Sign</system:String>
+    <system:String x:Key="BtnSignAndPackage">Sign and save package (.zip)</system:String>
+    <system:String x:Key="FileDialog_TitleRdp">Select RDP connection files</system:String>
     <system:String x:Key="Filter_Rdp">RDP files (*.rdp)|*.rdp</system:String>
-    <system:String x:Key="Log_SelectRdp">Selected RDP file:</system:String>
-    <system:String x:Key="Log_SignStart">Started signing file using thumbprint:</system:String>
-    <system:String x:Key="Msg_SignSuccess">RDP file successfully signed!</system:String>
-    <system:String x:Key="Msg_SignError">A problem occurred while signing the file. Check the application logs.</system:String>
+    <system:String x:Key="Log_SelectRdp">Added RDP file:</system:String>
+    <system:String x:Key="Log_SignStartFormat">Signing files ({0}) with certificate {1}...</system:String>
+    <system:String x:Key="Log_SignFileOkFormat">OK: {0}</system:String>
+    <system:String x:Key="Log_SignFileErrorFormat">ERROR: {0} — {1}</system:String>
+    <system:String x:Key="Msg_SignSummaryFormat">Signed {0} of {1} files.</system:String>
+    <system:String x:Key="Msg_PackageNotCreated">Not all files were signed, so the package was not created. See the log for details.</system:String>
+    <system:String x:Key="Sign_Err_FileNotFound">file not found</system:String>
+    <system:String x:Key="Sign_Err_MissingThumbprint">no certificate selected</system:String>
+    <system:String x:Key="Sign_Err_ToolFailedFormat">rdpsign exited with code {0}</system:String>
+    <system:String x:Key="Sign_Err_ToolNotStarted">cannot start rdpsign.exe</system:String>
+    <system:String x:Key="FileDialog_TitleZip">Save client package</system:String>
+    <system:String x:Key="Filter_Zip">ZIP archive (*.zip)|*.zip</system:String>
+    <system:String x:Key="Log_PackageSaved">Package saved:</system:String>
+    <system:String x:Key="Log_PackageError">Error saving package:</system:String>
+    <system:String x:Key="Msg_TitleSuccess">Success</system:String>
+    <system:String x:Key="InstructionsFileName">Instructions.txt</system:String>
+    <system:String x:Key="InstructionsTemplate" xml:space="preserve">Publisher certificate for Remote Desktop (RDP) connection files
+
+Publisher: {0}
+Thumbprint (SHA-1): {1}
+Valid until: {2}
+
+Installation (once on this computer):
+1. Double-click the .cer file from this package and choose "Install Certificate...".
+2. Choose "Local Machine" (requires administrator rights) or "Current User" and click "Next".
+3. Choose "Place all certificates in the following store", click "Browse" and select "Trusted Root Certification Authorities".
+4. Click "Next", then "Finish". If Windows asks for confirmation, check that the thumbprint matches the one above and click "Yes".
+
+After installation, when you open the .rdp file Windows will show a dialog with the publisher "{0}" marked as verified instead of a warning about an unknown publisher. Access to drives, clipboard and other local resources is off by default — tick the ones you need in that dialog.
+</system:String>
 
     <!-- General -->
-    <system:String x:Key="Log_AppStarted">Application started. Remember that adding a certificate to LocalMachine requires administrator privileges.</system:String>
+    <system:String x:Key="Log_AppStarted">Application started. Remember that saving a certificate in the computer store (LocalMachine) requires administrator privileges.</system:String>
     <system:String x:Key="Msg_InfoProvideLang">Language changed to English.</system:String>
 </ResourceDictionary>

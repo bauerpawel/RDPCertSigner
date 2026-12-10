@@ -5,50 +5,102 @@
     <!-- Window -->
     <system:String x:Key="WindowTitle">RDP Certificate Signer</system:String>
     <system:String x:Key="MainHeader">Narzędzie do podpisywania RDP</system:String>
-    
+
     <!-- Step 1 -->
-    <system:String x:Key="Step1Header">Krok 1: Wygeneruj certyfikat</system:String>
-    <system:String x:Key="Step1Desc">Certyfikat jest niezbędny do podpisania pliku .rdp</system:String>
-    <system:String x:Key="HostNameLabel">Nazwa hosta:</system:String>
+    <system:String x:Key="Step1Header">Krok 1: Certyfikat wydawcy</system:String>
+    <system:String x:Key="Step1Desc">Jednym certyfikatem podpiszesz dowolnie wiele plików RDP. Klienci instalują go tylko raz.</system:String>
+    <system:String x:Key="CertificateLabel">Certyfikat:</system:String>
+    <system:String x:Key="BtnRefresh">Odśwież</system:String>
+    <system:String x:Key="CertListItemFormat">{0} — ważny do {1} — {2}</system:String>
+    <system:String x:Key="CertInfoFormat" xml:space="preserve">Wydawca: {0}
+Ważny do: {1}
+Odcisk palca: {2}</system:String>
+    <system:String x:Key="NoCertificateSelected">Brak certyfikatu — wygeneruj nowy albo zaimportuj .pfx.</system:String>
+    <system:String x:Key="NewCertHeader">Nowy certyfikat</system:String>
+    <system:String x:Key="PublisherNameLabel">Nazwa wydawcy:</system:String>
+    <system:String x:Key="ValidityYearsLabel">Ważność (lata):</system:String>
     <system:String x:Key="BtnGenerate">Generuj nowy certyfikat</system:String>
-    <system:String x:Key="ThumbprintLabelDefault">Odcisk palca certyfikatu: Brak</system:String>
-    <system:String x:Key="Formatted_ThumbprintPrefix">Odcisk palca certyfikatu:</system:String>
-    <system:String x:Key="Formatted_GeneratedSuccess">Wygenerowano pomyślnie. Odcisk palca:</system:String>
-    <system:String x:Key="Log_GenerateStart">Generowanie certyfikatu Self-Signed dla:</system:String>
-    <system:String x:Key="Msg_ErrorProvideHost">Podaj nazwę hosta.</system:String>
-    <system:String x:Key="Msg_ErrorGenerate">Błąd generowania certyfikatu:</system:String>
+    <system:String x:Key="BtnImportPfx">Importuj z .pfx</system:String>
+    <system:String x:Key="Msg_ErrorProvidePublisher">Podaj nazwę wydawcy.</system:String>
+    <system:String x:Key="Msg_ErrorValidityYears">Ważność musi być liczbą lat od 1 do 20.</system:String>
+    <system:String x:Key="Msg_TitleConfirm">Potwierdzenie</system:String>
+    <system:String x:Key="Msg_ConfirmNewCertFormat">Masz już certyfikat {0}. Nowy certyfikat oznacza, że wszyscy klienci muszą zainstalować nowy plik .cer. Kontynuować?</system:String>
+    <system:String x:Key="Log_GenerateStart">Generowanie certyfikatu wydawcy:</system:String>
+    <system:String x:Key="Log_CertInstalledFormat">Certyfikat zainstalowany w magazynie komputera (Osobisty, Zaufane główne urzędy certyfikacji). Odcisk palca: {0}</system:String>
+    <system:String x:Key="Log_ErrorLoadCertificates">Błąd odczytu certyfikatów z magazynu:</system:String>
+    <system:String x:Key="Log_ImportStart">Importowanie certyfikatu z pliku:</system:String>
+    <system:String x:Key="Msg_ErrorPfxPassword">Nieprawidłowe hasło albo uszkodzony plik .pfx.</system:String>
+    <system:String x:Key="Msg_ErrorPfxNoKey">Plik .pfx nie zawiera klucza prywatnego.</system:String>
+    <system:String x:Key="Filter_Pfx">Plik PFX (*.pfx;*.p12)|*.pfx;*.p12</system:String>
+    <system:String x:Key="FileDialog_TitlePfxOpen">Wybierz plik .pfx</system:String>
     <system:String x:Key="Msg_TitleError">Błąd</system:String>
+    <system:String x:Key="Log_ErrorAddStore">Błąd zapisu do magazynu:</system:String>
+    <system:String x:Key="Log_AdminRequired">Upewnij się, że aplikacja jest uruchomiona jako Administrator!</system:String>
+    <system:String x:Key="Msg_ErrorAddStore">Błąd podczas zapisu do magazynu certyfikatów. Upewnij się, że masz uprawnienia Administratora.</system:String>
 
     <!-- Step 2 -->
-    <system:String x:Key="Step2Header">Krok 2: Konfiguracja na tym stanowisku</system:String>
-    <system:String x:Key="Step2Desc1">Aby aplikacja mogła podpisać plik (oraz aby komputer ufał temu plikowi), dodaj certyfikat do magazynu Windows.</system:String>
-    <system:String x:Key="BtnAddStore">Udostępnij w systemie (Dodaj do magazynu)</system:String>
-    <system:String x:Key="Step2Desc2">Opcjonalnie: wyeksportuj certyfikat .cer (bez klucza prywatnego) aby zainstalować u innych użytkowników, żeby zniknęło u nich ostrzeżenie.</system:String>
-    <system:String x:Key="BtnExportCer">Eksportuj certyfikat (.cer)</system:String>
-    <system:String x:Key="Log_AddStoreStart">Dodawanie certyfikatu do systemowego magazynu (LocalMachine)...</system:String>
-    <system:String x:Key="Log_AddStoreSuccess">Dodano pomyślnie. Od teraz system będzie mu ufał lokalnie.</system:String>
-    <system:String x:Key="Msg_AddStoreSuccess">Certyfikat pomyślnie dodany do magazynu Windows.</system:String>
-    <system:String x:Key="Msg_TitleSuccess">Sukces</system:String>
-    <system:String x:Key="Log_ErrorAddStore">Błąd dodawania do magazynu:</system:String>
-    <system:String x:Key="Log_AdminRequired">Upewnij się, że aplikacja jest uruchomiona jako Administrator!</system:String>
-    <system:String x:Key="Msg_ErrorAddStore">Błąd podczas dodawania do magazynu. Upewnij się, że masz uprawnienia Administratora.</system:String>
+    <system:String x:Key="Step2Header">Krok 2: Udostępnianie certyfikatu</system:String>
+    <system:String x:Key="Step2Desc1">.cer — dla klientów: instalują go w „Zaufanych głównych urzędach certyfikacji”.</system:String>
+    <system:String x:Key="Step2Desc2">.pfx — z kluczem prywatnym, tylko do przeniesienia na inny własny serwer. Chroń go hasłem.</system:String>
+    <system:String x:Key="BtnExportCer">Eksportuj .cer</system:String>
+    <system:String x:Key="BtnExportPfx">Eksportuj .pfx</system:String>
     <system:String x:Key="FileDialog_TitleCer">Zapisz certyfikat</system:String>
-    <system:String x:Key="Filter_Cer">Plik certyfikatu (*.cer)|*.cer</system:String>
+    <system:String x:Key="Filter_Cer">Certyfikat (*.cer)|*.cer|Certyfikat (*.crt)|*.crt</system:String>
     <system:String x:Key="Log_ExportSuccess">Zapisano certyfikat jako:</system:String>
     <system:String x:Key="Log_ExportError">Błąd eksportu:</system:String>
+    <system:String x:Key="FileDialog_TitlePfxSave">Zapisz certyfikat z kluczem prywatnym</system:String>
+    <system:String x:Key="Log_PfxExportSuccess">Zapisano certyfikat z kluczem prywatnym:</system:String>
+    <system:String x:Key="Msg_ErrorKeyNotExportable">Klucza prywatnego tego certyfikatu nie można wyeksportować.</system:String>
+
+    <!-- Password dialog -->
+    <system:String x:Key="PwdTitle">Hasło do pliku .pfx</system:String>
+    <system:String x:Key="PwdLabel">Hasło:</system:String>
+    <system:String x:Key="PwdConfirmLabel">Powtórz hasło:</system:String>
+    <system:String x:Key="PwdErrorEmpty">Hasło nie może być puste.</system:String>
+    <system:String x:Key="PwdErrorMismatch">Hasła nie są zgodne.</system:String>
+    <system:String x:Key="BtnOk">OK</system:String>
+    <system:String x:Key="BtnCancel">Anuluj</system:String>
 
     <!-- Step 3 -->
-    <system:String x:Key="Step3Header">Krok 3: Podpisywanie pliku RDP</system:String>
-    <system:String x:Key="BtnSelectRdp">Wybierz plik .rdp</system:String>
-    <system:String x:Key="BtnSign">Podpisz plik RDP</system:String>
-    <system:String x:Key="FileDialog_TitleRdp">Wybierz plik połączenia RDP</system:String>
+    <system:String x:Key="Step3Header">Krok 3: Podpisywanie plików RDP</system:String>
+    <system:String x:Key="BtnSelectRdp">Wybierz pliki .rdp</system:String>
+    <system:String x:Key="BtnClearRdp">Wyczyść</system:String>
+    <system:String x:Key="BtnSign">Podpisz</system:String>
+    <system:String x:Key="BtnSignAndPackage">Podpisz i zapisz paczkę (.zip)</system:String>
+    <system:String x:Key="FileDialog_TitleRdp">Wybierz pliki połączeń RDP</system:String>
     <system:String x:Key="Filter_Rdp">Pliki RDP (*.rdp)|*.rdp</system:String>
-    <system:String x:Key="Log_SelectRdp">Wybrano plik RDP:</system:String>
-    <system:String x:Key="Log_SignStart">Rozpoczęto podpisywanie pliku używając odcisku palca:</system:String>
-    <system:String x:Key="Msg_SignSuccess">Plik RDP został pomyślnie podpisany!</system:String>
-    <system:String x:Key="Msg_SignError">Wystąpił problem podczas podpisywania pliku. Sprawdź logi w oknie aplikacji.</system:String>
+    <system:String x:Key="Log_SelectRdp">Dodano plik RDP:</system:String>
+    <system:String x:Key="Log_SignStartFormat">Podpisywanie plików ({0}) certyfikatem {1}...</system:String>
+    <system:String x:Key="Log_SignFileOkFormat">OK: {0}</system:String>
+    <system:String x:Key="Log_SignFileErrorFormat">BŁĄD: {0} — {1}</system:String>
+    <system:String x:Key="Msg_SignSummaryFormat">Podpisano {0} z {1} plików.</system:String>
+    <system:String x:Key="Msg_PackageNotCreated">Nie wszystkie pliki zostały podpisane, więc paczka nie została utworzona. Szczegóły w logu.</system:String>
+    <system:String x:Key="Sign_Err_FileNotFound">nie znaleziono pliku</system:String>
+    <system:String x:Key="Sign_Err_MissingThumbprint">nie wybrano certyfikatu</system:String>
+    <system:String x:Key="Sign_Err_ToolFailedFormat">rdpsign zakończył się kodem {0}</system:String>
+    <system:String x:Key="Sign_Err_ToolNotStarted">nie można uruchomić rdpsign.exe</system:String>
+    <system:String x:Key="FileDialog_TitleZip">Zapisz paczkę dla klienta</system:String>
+    <system:String x:Key="Filter_Zip">Archiwum ZIP (*.zip)|*.zip</system:String>
+    <system:String x:Key="Log_PackageSaved">Zapisano paczkę:</system:String>
+    <system:String x:Key="Log_PackageError">Błąd zapisu paczki:</system:String>
+    <system:String x:Key="Msg_TitleSuccess">Sukces</system:String>
+    <system:String x:Key="InstructionsFileName">Instrukcja.txt</system:String>
+    <system:String x:Key="InstructionsTemplate" xml:space="preserve">Certyfikat wydawcy plików połączeń pulpitu zdalnego (RDP)
+
+Wydawca: {0}
+Odcisk palca (SHA-1): {1}
+Ważny do: {2}
+
+Instalacja (jednorazowo na tym komputerze):
+1. Kliknij dwukrotnie plik .cer z tej paczki i wybierz „Zainstaluj certyfikat...”.
+2. Wybierz „Komputer lokalny” (wymaga uprawnień administratora) albo „Bieżący użytkownik” i kliknij „Dalej”.
+3. Wybierz „Umieść wszystkie certyfikaty w następującym magazynie”, kliknij „Przeglądaj” i wskaż „Zaufane główne urzędy certyfikacji”.
+4. Kliknij „Dalej”, a potem „Zakończ”. Jeśli Windows poprosi o potwierdzenie, sprawdź, czy odcisk palca zgadza się z podanym wyżej, i kliknij „Tak”.
+
+Po instalacji przy otwieraniu pliku .rdp Windows pokaże okno z wydawcą „{0}” oznaczonym jako zweryfikowany zamiast ostrzeżenia o nieznanym wydawcy. Dostęp do dysków, schowka i innych zasobów lokalnych jest domyślnie wyłączony — zaznacz w tym oknie te, których potrzebujesz.
+</system:String>
 
     <!-- General -->
-    <system:String x:Key="Log_AppStarted">Aplikacja uruchomiona. Pamiętaj, że dodanie certyfikatu do LocalMachine wymaga uprawnień administratora.</system:String>
+    <system:String x:Key="Log_AppStarted">Aplikacja uruchomiona. Pamiętaj, że zapis certyfikatu w magazynie komputera (LocalMachine) wymaga uprawnień administratora.</system:String>
     <system:String x:Key="Msg_InfoProvideLang">Zmieniono język na polski.</system:String>
 </ResourceDictionary>
