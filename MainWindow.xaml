@@ -1,80 +1,44 @@
 <Window x:Class="RDPCertSigner.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="{DynamicResource WindowTitle}" Height="850" Width="700" MinHeight="850" MinWidth="650"
+        Title="{DynamicResource WindowTitle}" Height="900" Width="760" MinHeight="650" MinWidth="680"
         Icon="asset/remote_desktop.ico"
         WindowStartupLocation="CenterScreen"
         Background="#1E1E1E">
     <Window.Resources>
-        <!-- Modern ScrollBar -->
-        <Style TargetType="ScrollBar">
-            <Setter Property="Background" Value="#2D2D30"/>
+        <Style x:Key="SectionBorder" TargetType="Border">
+            <Setter Property="Background" Value="#252526"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="20"/>
+            <Setter Property="Margin" Value="0,0,0,15"/>
         </Style>
-
-        <!-- Modern Button Style -->
-        <Style x:Key="ModernButton" TargetType="Button">
-            <Setter Property="Background" Value="#007ACC"/>
-            <Setter Property="Foreground" Value="White"/>
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="15,10"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="6">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#005A9E"/>
-                </Trigger>
-                <Trigger Property="IsPressed" Value="True">
-                    <Setter Property="Background" Value="#007ACC"/>
-                    <Setter Property="RenderTransform">
-                        <Setter.Value>
-                            <ScaleTransform ScaleX="0.98" ScaleY="0.98" CenterX="0.5" CenterY="0.5"/>
-                        </Setter.Value>
-                    </Setter>
-                </Trigger>
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Background" Value="#3E3E42"/>
-                    <Setter Property="Foreground" Value="#707070"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style TargetType="TextBox">
-            <Setter Property="Background" Value="#2D2D30"/>
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#3E3E42"/>
-            <Setter Property="Padding" Value="5"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TextBox">
-                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="4">
-                            <ScrollViewer x:Name="PART_ContentHost"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+        <Style x:Key="Description" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#CCCCCC"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
         </Style>
     </Window.Resources>
 
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="170" MinHeight="120"/>
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Grid Margin="0,0,0,20">
+        <Grid Margin="0,0,0,15">
             <TextBlock Text="{DynamicResource MainHeader}" FontSize="26" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <Button Content="PL" Width="30" Height="30" Margin="0,0,5,0" Style="{StaticResource ModernButton}" Click="BtnLangPL_Click" Padding="0"/>
@@ -82,57 +46,82 @@
             </StackPanel>
         </Grid>
 
-        <!-- Section 1: Certificate Generation -->
-        <Border Grid.Row="1" Background="#252526" CornerRadius="8" Padding="20" Margin="0,0,0,20">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,15">
             <StackPanel>
-                <TextBlock Text="{DynamicResource Step1Header}" FontSize="18" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,10"/>
-                <TextBlock Text="{DynamicResource Step1Desc}" Foreground="#CCCCCC" Margin="0,0,0,15" TextWrapping="Wrap"/>
-                
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                    <TextBlock Text="{DynamicResource HostNameLabel}" Foreground="White" VerticalAlignment="Center" Margin="0,0,10,0" Width="80"/>
-                    <TextBox x:Name="TxtSubjectName" Width="300" Height="30"/>
-                </StackPanel>
+                <!-- Krok 1: certyfikat wydawcy -->
+                <Border Style="{StaticResource SectionBorder}">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Step1Header}" Style="{StaticResource SectionHeader}"/>
+                        <TextBlock Text="{DynamicResource Step1Desc}" Style="{StaticResource Description}"/>
 
-                <Button Content="{DynamicResource BtnGenerate}" Style="{StaticResource ModernButton}" Click="BtnGenerate_Click" Margin="0,10,0,10" HorizontalAlignment="Left"/>
-                
-                <TextBlock x:Name="TxtThumbprint" Text="{DynamicResource ThumbprintLabelDefault}" Foreground="#ADFF2F" Margin="0,10,0,0" FontWeight="Bold" TextWrapping="Wrap"/>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{DynamicResource CertificateLabel}" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="CmbCertificates" Grid.Column="1" Height="30" VerticalContentAlignment="Center"
+                                      DisplayMemberPath="Display" SelectionChanged="CmbCertificates_SelectionChanged"/>
+                            <Button Grid.Column="2" Content="{DynamicResource BtnRefresh}" Style="{StaticResource SecondaryButton}"
+                                    Padding="12,0" Margin="10,0,0,0" Click="BtnRefresh_Click"/>
+                        </Grid>
+
+                        <TextBlock x:Name="TxtCertInfo" Foreground="#ADFF2F" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,15"/>
+
+                        <Border BorderBrush="#3E3E42" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource NewCertHeader}" Foreground="White" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                <WrapPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,20,8">
+                                        <TextBlock Text="{DynamicResource PublisherNameLabel}" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox x:Name="TxtPublisherName" Width="260" Height="30"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <TextBlock Text="{DynamicResource ValidityYearsLabel}" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox x:Name="TxtValidityYears" Width="50" Height="30" HorizontalContentAlignment="Center"/>
+                                    </StackPanel>
+                                </WrapPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <Button Content="{DynamicResource BtnGenerate}" Style="{StaticResource ModernButton}" Click="BtnGenerate_Click" Margin="0,0,10,0"/>
+                                    <Button Content="{DynamicResource BtnImportPfx}" Style="{StaticResource SecondaryButton}" Click="BtnImportPfx_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Krok 2: udostępnianie certyfikatu -->
+                <Border x:Name="BorderShare" Style="{StaticResource SectionBorder}" IsEnabled="False" Opacity="0.5">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Step2Header}" Style="{StaticResource SectionHeader}"/>
+                        <TextBlock Text="{DynamicResource Step2Desc1}" Style="{StaticResource Description}"/>
+                        <TextBlock Text="{DynamicResource Step2Desc2}" Style="{StaticResource Description}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                            <Button Content="{DynamicResource BtnExportCer}" Style="{StaticResource ModernButton}" Click="BtnExportCer_Click" Margin="0,0,10,0"/>
+                            <Button Content="{DynamicResource BtnExportPfx}" Style="{StaticResource SecondaryButton}" Click="BtnExportPfx_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Krok 3: podpisywanie -->
+                <Border x:Name="BorderSign" Style="{StaticResource SectionBorder}" Margin="0" IsEnabled="False" Opacity="0.5">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Step3Header}" Style="{StaticResource SectionHeader}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                            <Button Content="{DynamicResource BtnSelectRdp}" Style="{StaticResource SecondaryButton}" Click="BtnSelectRdp_Click" Margin="0,0,10,0"/>
+                            <TextBox x:Name="TxtRdpPath" Width="320" Height="30" IsReadOnly="True"/>
+                        </StackPanel>
+                        <Button x:Name="BtnSign" Content="{DynamicResource BtnSign}" Style="{StaticResource ModernButton}" Click="BtnSign_Click" IsEnabled="False" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </Border>
             </StackPanel>
-        </Border>
+        </ScrollViewer>
 
-        <!-- Section 2: Store and Export -->
-        <Border Grid.Row="2" Background="#252526" CornerRadius="8" Padding="20" Margin="0,0,0,20" x:Name="BorderStore" IsEnabled="False" Opacity="0.5">
-            <StackPanel>
-                <TextBlock Text="{DynamicResource Step2Header}" FontSize="18" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,10"/>
-                <TextBlock Text="{DynamicResource Step2Desc1}" Foreground="#CCCCCC" Margin="0,0,0,10" TextWrapping="Wrap"/>
-                
-                <StackPanel Orientation="Horizontal" Margin="0,5,0,10">
-                    <Button Content="{DynamicResource BtnAddStore}" Style="{StaticResource ModernButton}" Click="BtnAddStore_Click" Margin="0,0,15,0" Width="300"/>
-                </StackPanel>
-
-                <TextBlock Text="{DynamicResource Step2Desc2}" Foreground="#CCCCCC" Margin="0,10,0,10" TextWrapping="Wrap" />
-                
-                <Button Content="{DynamicResource BtnExportCer}" Style="{StaticResource ModernButton}" Click="BtnExportCer_Click" HorizontalAlignment="Left"/>
-            </StackPanel>
-        </Border>
-
-        <!-- Section 3: RDP File Selection & Signing -->
-        <Border Grid.Row="3" Background="#252526" CornerRadius="8" Padding="20" Margin="0,0,0,20">
-            <StackPanel>
-                <TextBlock Text="{DynamicResource Step3Header}" FontSize="18" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,10"/>
-                
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                    <Button Content="{DynamicResource BtnSelectRdp}" Style="{StaticResource ModernButton}" Click="BtnSelectRdp_Click" Margin="0,0,10,0" Background="#4A4A4C"/>
-                    <TextBox x:Name="TxtRdpPath" Width="280" Height="30" IsReadOnly="True" VerticalContentAlignment="Center"/>
-                </StackPanel>
-
-                <Button x:Name="BtnSign" Content="{DynamicResource BtnSign}" Style="{StaticResource ModernButton}" Click="BtnSign_Click" IsEnabled="False" Width="200" HorizontalAlignment="Left"/>
-            </StackPanel>
-        </Border>
-
-        <!-- Output Log -->
-        <Border Grid.Row="4" Background="#1E1E1E" BorderBrush="#3E3E42" BorderThickness="1" CornerRadius="5">
-            <TextBox x:Name="TxtLog" Background="Transparent" Foreground="#00FF00" FontFamily="Consolas" BorderThickness="0" 
-                     IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="10"/>
+        <!-- Log -->
+        <Border Grid.Row="2" Background="#1E1E1E" BorderBrush="#3E3E42" BorderThickness="1" CornerRadius="5">
+            <TextBox x:Name="TxtLog" Background="Transparent" Foreground="#00FF00" FontFamily="Consolas" BorderThickness="0"
+                     IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Padding="10"/>
         </Border>
     </Grid>
 </Window>
