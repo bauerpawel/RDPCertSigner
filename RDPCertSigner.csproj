@@ -8,6 +8,7 @@
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>asset\remote_desktop.ico</ApplicationIcon>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**;docs/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

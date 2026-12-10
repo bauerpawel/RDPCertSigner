@@ -5,8 +5,47 @@ using System.Security.Cryptography.X509Certificates;
 
 namespace RDPCertSigner.Services
 {
-    public class CertificateManager
+    public static class CertificateManager
     {
+        public const string AppFriendlyNamePrefix = "RDPCertSigner: ";
+        public const int MinValidityYears = 1, MaxValidityYears = 20, DefaultValidityYears = 5;
+
+        private const string ServerAuthenticationOid = "1.3.6.1.5.5.7.3.1";
+
+        /// <summary>
+        /// Tworzy certyfikat wydawcy plików RDP (self-signed, CN = nazwa wydawcy) z kluczem w pamięci.
+        /// Nie zapisuje go w żadnym magazynie.
+        /// </summary>
+        public static X509Certificate2 CreatePublisherCertificate(string publisherName, int validityYears)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(publisherName);
+            ArgumentOutOfRangeException.ThrowIfLessThan(validityYears, MinValidityYears);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(validityYears, MaxValidityYears);
+
+            string name = publisherName.Trim();
+            var subject = new X500DistinguishedNameBuilder();
+            subject.AddCommonName(name);
+
+            using RSA rsa = RSA.Create(2048);
+            var request = new CertificateRequest(subject.Build(), rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+            request.CertificateExtensions.Add(new X509BasicConstraintsExtension(false, false, 0, false));
+            request.CertificateExtensions.Add(new X509KeyUsageExtension(
+                X509KeyUsageFlags.DigitalSignature | X509KeyUsageFlags.KeyEncipherment, false));
+            request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(
+                new OidCollection { new Oid(ServerAuthenticationOid) }, true));
+
+            var now = DateTimeOffset.UtcNow;
+            var cert = request.CreateSelfSigned(now.AddDays(-1), now.AddYears(validityYears));
+            cert.FriendlyName = AppFriendlyNamePrefix + name;
+            return cert;
+        }
+
+        public static string GetPublisherName(X509Certificate2 cert) =>
+            cert.GetNameInfo(X509NameType.SimpleName, false);
+
+        public static bool IsAppCertificate(X509Certificate2 cert) =>
+            cert.FriendlyName.StartsWith(AppFriendlyNamePrefix, StringComparison.Ordinal);
+
         public static X509Certificate2 GenerateSelfSignedCertificate(string subjectName)
         {
             using (RSA rsa = RSA.Create(2048))
