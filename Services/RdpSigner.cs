@@ -34,7 +34,9 @@ namespace RDPCertSigner.Services
             {
                 var processInfo = new ProcessStartInfo
                 {
-                    FileName = "rdpsign.exe",
+                    // Pełna ścieżka: aplikacja działa jako administrator, a sama nazwa pozwoliłaby uruchomić
+                    // rdpsign.exe podłożony w folderze aplikacji lub bieżącym katalogu.
+                    FileName = Path.Combine(Environment.SystemDirectory, "rdpsign.exe"),
                     Arguments = $"/sha256 {thumbprint} \"{rdpFilePath}\"",
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,

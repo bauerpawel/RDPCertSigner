@@ -15,4 +15,8 @@
     <Resource Include="asset\**" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="RDPCertSigner.Tests" />
+  </ItemGroup>
+
 </Project>

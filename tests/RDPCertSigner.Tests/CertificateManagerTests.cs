@@ -1,4 +1,6 @@
+using System.Formats.Asn1;
 using System.Security.Cryptography;
+using System.Security.Cryptography.Pkcs;
 using System.Security.Cryptography.X509Certificates;
 using RDPCertSigner.Services;
 
@@ -151,5 +153,59 @@ public class CertificateManagerTests
 
         Assert.Equal(new[] { appNew.Thumbprint, appOld.Thumbprint, other.Thumbprint },
             result.Select(c => c.Thumbprint));
+    }
+
+    [Fact]
+    public void PickDefaultCertificate_ReturnsNewestAppCertificate()
+    {
+        var now = DateTimeOffset.Now;
+        using var appLongLived = TestCertificates.Create("A20", now.AddDays(-10), now.AddYears(20), "RDPCertSigner: A20");
+        using var appNewest = TestCertificates.Create("A5", now.AddDays(-1), now.AddYears(5), "RDPCertSigner: A5");
+        using var otherNewer = TestCertificates.Create("O", now.AddHours(-1), now.AddYears(1));
+
+        var picked = CertificateManager.PickDefaultCertificate(new[] { appLongLived, otherNewer, appNewest });
+
+        Assert.Same(appNewest, picked);
+    }
+
+    [Fact]
+    public void PickDefaultCertificate_WithoutAppCertificates_ReturnsNull()
+    {
+        var now = DateTimeOffset.Now;
+        using var other = TestCertificates.Create("O", now.AddDays(-1), now.AddYears(1));
+
+        Assert.Null(CertificateManager.PickDefaultCertificate(new[] { other }));
+    }
+
+    [Fact]
+    public void ExportPfx_ProtectsKeyWithAes256AndStrongPbkdf2()
+    {
+        using var cert = CertificateManager.CreatePublisherCertificate("Firma XYZ", 5);
+        byte[] pfx = CertificateManager.ExportPfx(cert, "Haslo!123");
+
+        var info = Pkcs12Info.Decode(pfx, out _);
+        var keyBag = info.AuthenticatedSafe
+            .SelectMany(safe =>
+            {
+                if (safe.ConfidentialityMode == Pkcs12ConfidentialityMode.Password)
+                    safe.Decrypt("Haslo!123");
+                return safe.GetBags();
+            })
+            .OfType<Pkcs12ShroudedKeyBag>()
+            .Single();
+
+        // EncryptedPrivateKeyInfo → AlgorithmIdentifier(PBES2) → PBKDF2 params + encryption scheme
+        var epki = new AsnReader(keyBag.EncryptedPkcs8PrivateKey, AsnEncodingRules.BER).ReadSequence();
+        var algorithm = epki.ReadSequence();
+        Assert.Equal("1.2.840.113549.1.5.13", algorithm.ReadObjectIdentifier()); // PBES2
+        var pbes2 = algorithm.ReadSequence();
+        var kdf = pbes2.ReadSequence();
+        Assert.Equal("1.2.840.113549.1.5.12", kdf.ReadObjectIdentifier()); // PBKDF2
+        var kdfParams = kdf.ReadSequence();
+        kdfParams.ReadOctetString(); // salt
+        Assert.True(kdfParams.TryReadInt32(out int iterations));
+        Assert.True(iterations >= 100_000, $"PBKDF2 iterations: {iterations}");
+        var scheme = pbes2.ReadSequence();
+        Assert.Equal("2.16.840.1.101.3.4.1.42", scheme.ReadObjectIdentifier()); // AES-256-CBC
     }
 }

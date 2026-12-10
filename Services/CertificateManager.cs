@@ -45,11 +45,15 @@ namespace RDPCertSigner.Services
         public static bool IsAppCertificate(X509Certificate2 cert) =>
             cert.FriendlyName.StartsWith(AppFriendlyNamePrefix, StringComparison.Ordinal);
 
-        /// <summary>Eksport z kluczem prywatnym, szyfrowanie AES-256 (PBES2).</summary>
+        /// <summary>Liczba iteracji PBKDF2 przy eksporcie .pfx (domyślne 2000 to za mało dla hasła wybranego przez człowieka).</summary>
+        public const int PfxKdfIterations = 100_000;
+
+        /// <summary>Eksport z kluczem prywatnym: PBES2, AES-256-CBC, PBKDF2-SHA256.</summary>
         public static byte[] ExportPfx(X509Certificate2 cert, string password)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(password);
-            return cert.ExportPkcs12(Pkcs12ExportPbeParameters.Pbes2Aes256Sha256, password);
+            var pbe = new PbeParameters(PbeEncryptionAlgorithm.Aes256Cbc, HashAlgorithmName.SHA256, PfxKdfIterations);
+            return cert.ExportPkcs12(pbe, password);
         }
 
         /// <summary>
@@ -121,6 +125,10 @@ namespace RDPCertSigner.Services
                 .OrderByDescending(IsAppCertificate)
                 .ThenByDescending(c => c.NotAfter)
                 .ToList();
+
+        /// <summary>Certyfikat wybierany domyślnie: najnowszy (najpóźniej wystawiony) certyfikat aplikacji albo null.</summary>
+        public static X509Certificate2? PickDefaultCertificate(IEnumerable<X509Certificate2> certificates) =>
+            certificates.Where(IsAppCertificate).MaxBy(c => c.NotBefore);
 
         public static IReadOnlyList<X509Certificate2> LoadSigningCertificatesFromMachineStore()
         {

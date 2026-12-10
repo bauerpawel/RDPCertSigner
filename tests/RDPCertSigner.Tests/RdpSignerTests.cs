@@ -102,6 +102,31 @@ public sealed class RdpSignerTests : IClassFixture<CurrentUserSigningCertificate
         Assert.Equal(new[] { ok1, missing, ok2 }, progress.Reported.Select(r => r.FilePath));
     }
 
+    [Fact]
+    public void SignFile_IgnoresRdpsignPlantedNextToTheApplication()
+    {
+        // Aplikacja działa jako administrator: rdpsign.exe z folderu aplikacji albo bieżącego katalogu
+        // nie może zostać uruchomiony zamiast systemowego.
+        string planted = Path.Combine(AppContext.BaseDirectory, "rdpsign.exe");
+        File.Copy(Path.Combine(Environment.SystemDirectory, "whoami.exe"), planted, overwrite: true);
+        string previousDirectory = Environment.CurrentDirectory;
+        try
+        {
+            Environment.CurrentDirectory = AppContext.BaseDirectory;
+            string path = CreateRdpFile("a.rdp");
+
+            var result = RdpSigner.SignFile(path, _fixture.Thumbprint);
+
+            Assert.Equal(RdpSignStatus.Success, result.Status);
+            Assert.Equal(1, SignatureLines(path));
+        }
+        finally
+        {
+            Environment.CurrentDirectory = previousDirectory;
+            File.Delete(planted);
+        }
+    }
+
     /// <summary>Synchroniczne IProgress (Progress&lt;T&gt; raportuje asynchronicznie).</summary>
     private sealed class CollectingProgress : IProgress<RdpSignResult>
     {

@@ -49,7 +49,7 @@ public partial class LanguageResourcesTests
     [GeneratedRegex(@"\{DynamicResource\s+(\w+)\}")]
     private static partial Regex DynamicResourceRegex();
 
-    [GeneratedRegex(@"GetString\(""(\w+)""\)")]
+    [GeneratedRegex(@"[Gg]etString\(""(\w+)""\)")]
     private static partial Regex GetStringRegex();
 
     [GeneratedRegex(@"\{(\d+)\}")]

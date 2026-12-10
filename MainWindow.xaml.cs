@@ -13,7 +13,15 @@ namespace RDPCertSigner
 {
     public partial class MainWindow : Window
     {
-        private sealed record CertificateListItem(X509Certificate2 Certificate, string Display);
+        /// <summary>
+        /// Pozycja listy. Klasa, nie record: przy równości wartości ComboBox po podmianie ItemsSource
+        /// zatrzymałby stary (zwolniony) obiekt jako SelectedItem.
+        /// </summary>
+        private sealed class CertificateListItem(X509Certificate2 certificate, string display)
+        {
+            public X509Certificate2 Certificate { get; } = certificate;
+            public string Display { get; } = display;
+        }
 
         private IReadOnlyList<X509Certificate2> _certificates = Array.Empty<X509Certificate2>();
         private readonly ObservableCollection<string> _rdpFiles = new();
@@ -80,14 +88,24 @@ namespace RDPCertSigner
                 loaded = Array.Empty<X509Certificate2>();
             }
 
-            var previous = _certificates;
-            _certificates = loaded;
+            ShowCertificates(loaded, selectThumbprint);
+        }
 
-            var items = loaded.Select(c => new CertificateListItem(c, FormatListItem(c))).ToList();
+        /// <summary>
+        /// Pokazuje certyfikaty na liście (przejmuje je na własność, poprzednie zwalnia) i wybiera wskazany.
+        /// </summary>
+        internal void ShowCertificates(IReadOnlyList<X509Certificate2> certificates, string? selectThumbprint)
+        {
+            var previous = _certificates;
+            _certificates = certificates;
+
+            var toSelect = selectThumbprint != null
+                ? certificates.FirstOrDefault(c => string.Equals(c.Thumbprint, selectThumbprint, StringComparison.OrdinalIgnoreCase))
+                : CertificateManager.PickDefaultCertificate(certificates);
+
+            var items = certificates.Select(c => new CertificateListItem(c, FormatListItem(c))).ToList();
             CmbCertificates.ItemsSource = items;
-            CmbCertificates.SelectedItem = selectThumbprint != null
-                ? items.FirstOrDefault(i => string.Equals(i.Certificate.Thumbprint, selectThumbprint, StringComparison.OrdinalIgnoreCase))
-                : items.FirstOrDefault(i => CertificateManager.IsAppCertificate(i.Certificate));
+            CmbCertificates.SelectedItem = items.FirstOrDefault(i => ReferenceEquals(i.Certificate, toSelect));
 
             foreach (var cert in previous)
                 cert.Dispose();
@@ -139,7 +157,7 @@ namespace RDPCertSigner
                 return;
             }
 
-            var existing = _certificates.FirstOrDefault(CertificateManager.IsAppCertificate);
+            var existing = CertificateManager.PickDefaultCertificate(_certificates);
             if (existing != null)
             {
                 string question = string.Format(GetString("Msg_ConfirmNewCertFormat"), CertificateManager.GetPublisherName(existing));
@@ -181,19 +199,9 @@ namespace RDPCertSigner
             {
                 loaded = CertificateManager.LoadPfxFile(openDialog.FileName, passwordDialog.Password);
             }
-            catch (CryptographicException)
+            catch (Exception ex) when (DescribePfxLoadError(ex, GetString) is { } message)
             {
-                ShowError(GetString("Msg_ErrorPfxPassword"));
-                return;
-            }
-            catch (InvalidOperationException)
-            {
-                ShowError(GetString("Msg_ErrorPfxNoKey"));
-                return;
-            }
-            catch (IOException ex)
-            {
-                ShowError(ex.Message);
+                ShowError(message);
                 return;
             }
 
@@ -207,6 +215,17 @@ namespace RDPCertSigner
                 ReportStoreError(ex);
             }
         }
+
+        /// <summary>
+        /// Komunikat dla błędu wczytania pliku .pfx albo null, gdy wyjątek nie jest oczekiwanym błędem użytkownika.
+        /// </summary>
+        internal static string? DescribePfxLoadError(Exception ex, Func<string, string> getString) => ex switch
+        {
+            CryptographicException => getString("Msg_ErrorPfxPassword"),
+            InvalidOperationException => getString("Msg_ErrorPfxNoKey"),
+            IOException or UnauthorizedAccessException => ex.Message,
+            _ => null
+        };
 
         private void OnCertificateInstalled(X509Certificate2 installed)
         {
