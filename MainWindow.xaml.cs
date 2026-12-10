@@ -147,11 +147,11 @@ namespace RDPCertSigner
 
             LogMessage($"{GetString("Log_SignStart")} {_currentThumbprint}...");
             
-            var result = RdpSigner.SignRdpFile(_rdpFilePath, _currentThumbprint);
+            var result = RdpSigner.SignFile(_rdpFilePath, _currentThumbprint);
             
-            LogMessage(result.Output);
+            LogMessage($"{result.Status}: {result.Output}");
 
-            if (result.Success)
+            if (result.Status == RdpSignStatus.Success)
             {
                 MessageBox.Show(GetString("Msg_SignSuccess"), GetString("Msg_TitleSuccess"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
