@@ -8,11 +8,13 @@
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>asset\remote_desktop.ico</ApplicationIcon>
+    <Version>1.1.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);tests/**;docs/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
-    <Resource Include="asset\**" />
+    <!-- screen.png to zrzut ekranu do README, aplikacja go nie używa -->
+    <Resource Include="asset\**" Exclude="asset\screen.png" />
   </ItemGroup>
 
   <ItemGroup>
